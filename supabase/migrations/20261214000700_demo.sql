@@ -66,6 +66,11 @@ declare
   v_rec jsonb;
 begin
   perform setseed(0.4242);
+  -- coordonnées fictives des fournisseurs (liste de commande par WhatsApp)
+  update public.suppliers set phone = v.phone, contact_name = v.contact
+  from (values ('Grossiste boissons', '06 00 00 00 01', 'Karim'), ('Brasserie', '06 00 00 00 02', 'Julie'),
+               ('Cash & carry', '06 00 00 00 03', null), ('Boulangerie', '04 67 00 00 04', 'Marc')) v(name, phone, contact)
+  where suppliers.club_id = p_club and suppliers.name = v.name;
   select id into v_reserve from public.locations where club_id = p_club and kind = 'reserve' order by sort_order limit 1;
   select array_agg(id order by sort_order) into v_loc from public.locations where club_id = p_club and kind = 'comptoir';
   select array_agg(id order by sort_order) into v_reg from public.registers where club_id = p_club;

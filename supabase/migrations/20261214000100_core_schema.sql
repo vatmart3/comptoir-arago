@@ -447,6 +447,7 @@ create table public.restock_requests (
   requested_by uuid references public.profiles(id),
   handled_by uuid references public.profiles(id),
   transfer_id uuid,
+  notified_at timestamptz,                       -- notification envoyée aux responsables
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (club_id, id),

@@ -105,6 +105,15 @@ async function send(op: Op) {
   }
 }
 
+/** Prévient les responsables (push / e-mail) : au mieux, sans jamais bloquer la caisse. */
+function notifyRestock(requestId: string, token: string) {
+  if (!requestId) return;
+  void fetch('/api/notify', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ kind: 'restock', request_id: requestId }), keepalive: true,
+  }).catch(() => {});
+}
+
 let running: Promise<void> | null = null;
 let runningSince = 0;
 let generation = 0;
@@ -137,6 +146,7 @@ export function syncNow(): Promise<void> {
           lastNetworkError = false;
           lastSyncAt = Date.now();
           emit();
+          if (op.kind === 'restock') notifyRestock(String((op.payload as { id?: string }).id ?? ''), data.session.access_token);
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);
           if (isNetworkError(e) || /JWT|token/i.test(msg)) {

@@ -193,7 +193,7 @@ function NewReception({ clubId, onClose, onSaved }: { clubId: string; onClose: (
             </Field>
             <Field label="Date de livraison"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
             <Field label="Photo du bon de livraison">
-              <label className={cx(inputCls, 'flex cursor-pointer items-center gap-2 overflow-hidden')}>
+              <label className={cx(inputCls, 'flex w-full cursor-pointer items-center gap-2 overflow-hidden')}>
                 <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Photo du bon de livraison"
                   onChange={(e) => { setPhoto(e.target.files?.[0] ?? null); uploaded.current = null; setPhotoFailed(null); }} />
                 <span className="truncate text-sm">{photo ? photo.name : 'Prendre ou choisir une photo'}</span>

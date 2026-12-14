@@ -1,5 +1,6 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '@/components/GestionShell';
 import { Badge, Modal, Notice, Section } from '@/components/gestion/kit';
 import { RestockQueue, type RestockRequest } from '@/components/soiree/RestockQueue';
@@ -21,9 +22,13 @@ interface RequestRow {
   location_id: string; stock_item_id: string; stock_items: { name: string; unit: string; emoji: string | null } | null;
   locations: { name: string } | null; profiles: { display_name: string } | null;
 }
-interface Draft { from: string; to: string; lines: { stock_item_id: string; quantity: number }[]; note?: string }
+interface Draft { from: string; to: string; lines: { stock_item_id: string; quantity: number }[]; note?: string; suggest?: boolean }
 
-export default function TransfertsPage() {
+export default function TransfertsPageWrapper() {
+  return <Suspense fallback={<Spinner />}><TransfertsPage /></Suspense>;
+}
+
+function TransfertsPage() {
   const { clubId, can } = useSession();
   const refs = useClubRefs(clubId);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -67,6 +72,17 @@ export default function TransfertsPage() {
   }, [levels.data]);
 
   const firstCounter = refs.data?.locations.find((l) => l.kind === 'comptoir');
+
+  // Lien « Réapprovisionner » depuis la page Stock : transfert prérempli
+  const params = useSearchParams();
+  const preset = useRef(false);
+  useEffect(() => {
+    const vers = params.get('vers');
+    if (preset.current || !vers || !reserve || !refs.data?.locations.some((l) => l.id === vers)) return;
+    preset.current = true;
+    const article = params.get('article');
+    setDraft({ from: reserve.id, to: vers, lines: article ? [{ stock_item_id: article, quantity: 0 }] : [], suggest: true });
+  }, [params, reserve, refs.data]);
 
   return (
     <>
@@ -161,9 +177,23 @@ function TransferDialog({ clubId, draft, locations, items, levelAt, onClose, onD
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const id = useRef(uuid()); // même identifiant si l'on réessaie : jamais de doublon
+  const toNum = (s: string) => Number(s.replace(',', '.'));
   const pars = useLoad<StockItemLocation[]>(() => must(supabase().from('stock_item_locations').select('stock_item_id, location_id, alert_threshold, par_level').eq('club_id', clubId)), [clubId]);
 
-  const toNum = (s: string) => Number(s.replace(',', '.'));
+  // Quantité proposée : jusqu'au niveau cible (ou deux fois le seuil), sans dépasser le stock au départ
+  const suggested = useRef(!draft.suggest);
+  useEffect(() => {
+    if (suggested.current || !pars.data) return;
+    suggested.current = true;
+    setLines((ls) => ls.map((l) => {
+      if (!l.stock_item_id || toNum(l.quantity) > 0) return l;
+      const p = pars.data!.find((x) => x.location_id === to && x.stock_item_id === l.stock_item_id);
+      const target = p?.par_level != null ? Number(p.par_level) : Number(p?.alert_threshold ?? 0) * 2;
+      const n = Math.min(Math.max(0, target - levelAt(to, l.stock_item_id)), Math.max(0, levelAt(from, l.stock_item_id)));
+      return n > 0 ? { ...l, quantity: String(Math.round(n * 1000) / 1000).replace('.', ',') } : { ...l, quantity: '' };
+    }));
+  }, [pars.data, to, from, levelAt]);
+
   const valid = lines.filter((l) => l.stock_item_id && toNum(l.quantity) > 0);
   const fromLoc = locations.find((l) => l.id === from);
   const toLoc = locations.find((l) => l.id === to);

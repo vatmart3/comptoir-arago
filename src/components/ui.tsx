@@ -65,14 +65,17 @@ export function Field({ label, hint, children, className }: { label: string; hin
 }
 
 export const inputCls =
-  'h-11 w-full rounded-xl border border-mist bg-white px-3 text-night outline-none transition focus:border-club focus:ring-2 focus:ring-club/25';
+  'h-11 rounded-xl border border-mist bg-white px-3 text-night outline-none transition focus:border-club focus:ring-2 focus:ring-club/25';
+
+/** Pleine largeur, sauf si une largeur explicite (w-…) est donnée */
+const widthOr = (className?: string) => (/(^|\s)w-/.test(className ?? '') ? null : 'w-full');
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
-  return <input ref={ref} className={cx(inputCls, className)} {...rest} />;
+  return <input ref={ref} className={cx(inputCls, widthOr(className), className)} {...rest} />;
 });
 
 export function Select({ className, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cx(inputCls, 'pr-8', className)} {...rest} />;
+  return <select className={cx(inputCls, 'pr-8', widthOr(className), className)} {...rest} />;
 }
 
 /** Écusson du club : logo s'il existe, sinon monogramme aux couleurs du club */
