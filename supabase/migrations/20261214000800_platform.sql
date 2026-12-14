@@ -28,6 +28,15 @@ begin
       create policy "bons_livraison_insert" on storage.objects for insert to authenticated
       with check (bucket_id = 'bons-livraison' and (storage.foldername(name))[1]::uuid = any(app.clubs_with_perm('receptions')))
     $p$;
+
+    -- Logos des clubs : publics (affichés avant connexion sur l'écran de caisse)
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('logos', 'logos', true, 2097152, array['image/png','image/jpeg','image/webp','image/svg+xml'])
+    on conflict (id) do nothing;
+    execute $p$
+      create policy "logos_write" on storage.objects for insert to authenticated
+      with check (bucket_id = 'logos' and (storage.foldername(name))[1]::uuid = any(app.clubs_with_perm('reglages')))
+    $p$;
   end if;
 end $$;
 

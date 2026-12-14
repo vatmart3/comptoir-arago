@@ -46,7 +46,7 @@ try {
   await a.getByRole('button', { name: 'Ajouter une caisse' }).click();
   await a.getByLabel('Comptoir de Caisse 4').selectOption({ label: 'Buvette tribune sud' });
   await a.getByLabel('Nom de la caisse Caisse 4').fill('Caisse sud');
-  await a.getByRole('button', { name: 'Enregistrer' }).click();
+  await a.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await a.getByLabel('Nom de la caisse Caisse sud').waitFor();
   const [reg] = await q(`select r.name, l.name loc from registers r join locations l on l.id = r.location_id where r.club_id = $1 and r.name = 'Caisse sud'`, [C]);
   check(reg?.loc === 'Buvette tribune sud', 'comptoir « Buvette tribune sud » créé, « Caisse sud » rattachée');

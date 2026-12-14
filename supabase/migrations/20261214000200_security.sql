@@ -189,6 +189,25 @@ end $$;
 create trigger roles_protect before insert or update or delete on public.roles
   for each row execute function app.protect_system_role();
 
+-- Le club garde toujours au moins un administrateur actif (sinon plus personne ne peut gérer l'équipe).
+-- Désactiver un membre ferme aussi ses caisses en cours sur ses appareils.
+create or replace function app.memberships_guard()
+returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_club uuid := coalesce(new.club_id, old.club_id);
+begin
+  if tg_op = 'UPDATE' and old.active and not new.active then
+    update public.device_sessions set revoked_at = now() where membership_id = new.id and revoked_at is null;
+  end if;
+  if exists (select 1 from public.clubs where id = v_club)
+     and not exists (select 1 from public.memberships m join public.roles r on r.id = m.role_id
+                     where m.club_id = v_club and m.active and r.is_system) then
+    raise exception 'Le club doit garder au moins un administrateur actif';
+  end if;
+  return null;
+end $$;
+create trigger memberships_guard after update or delete on public.memberships
+  for each row execute function app.memberships_guard();
+
 -- Interdit de supprimer un emplacement qui a des mouvements (on l'archive)
 create or replace function app.protect_location_delete()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$

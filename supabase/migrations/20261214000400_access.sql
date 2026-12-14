@@ -113,6 +113,23 @@ begin
   return jsonb_build_object('status', 'ok');
 end $$;
 
+-- Vue d'ensemble de l'équipe : qui a un compte e-mail, qui a un PIN, dernière caisse tenue
+create or replace function public.team_overview(p_club_id uuid)
+returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin
+  perform app.require_perm(p_club_id, 'equipe');
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'membership_id', m.id, 'profile_id', m.profile_id, 'display_name', m.display_name, 'active', m.active,
+      'role_id', m.role_id, 'email', p.email, 'linked', p.auth_user_id is not null,
+      'has_pin', exists (select 1 from public.member_pins mp where mp.membership_id = m.id),
+      'last_register_at', (select max(ds.created_at) from public.device_sessions ds where ds.membership_id = m.id),
+      'created_at', m.created_at
+    ) order by m.active desc, lower(m.display_name))
+    from public.memberships m join public.profiles p on p.id = m.profile_id
+    where m.club_id = p_club_id), '[]'::jsonb);
+end $$;
+
 -- Ajout d'un bénévole (sans compte) par un responsable
 create or replace function public.create_volunteer(p_club_id uuid, p_display_name text, p_pin text, p_role_id uuid default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
