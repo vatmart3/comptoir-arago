@@ -294,7 +294,8 @@ create table public.device_sessions (
   created_at timestamptz not null default now(),
   expires_at timestamptz not null default now() + interval '18 hours',
   revoked_at timestamptz,
-  foreign key (club_id, register_session_id) references public.register_sessions(club_id, id)
+  foreign key (club_id, register_session_id) references public.register_sessions(club_id, id),
+  foreign key (club_id, event_id) references public.events(club_id, id)
 );
 create index device_sessions_auth_idx on public.device_sessions (auth_user_id, created_at desc);
 
@@ -452,7 +453,8 @@ create table public.restock_requests (
   updated_at timestamptz not null default now(),
   unique (club_id, id),
   foreign key (club_id, location_id) references public.locations(club_id, id),
-  foreign key (club_id, stock_item_id) references public.stock_items(club_id, id)
+  foreign key (club_id, stock_item_id) references public.stock_items(club_id, id),
+  foreign key (club_id, event_id) references public.events(club_id, id)
 );
 create index restock_requests_status_idx on public.restock_requests (club_id, status, created_at desc);
 
@@ -467,7 +469,8 @@ create table public.inventory_counts (
   created_by uuid references public.profiles(id),
   validated_at timestamptz not null default now(),
   unique (club_id, id),
-  foreign key (club_id, location_id) references public.locations(club_id, id)
+  foreign key (club_id, location_id) references public.locations(club_id, id),
+  foreign key (club_id, event_id) references public.events(club_id, id)
 );
 
 create table public.inventory_count_lines (
@@ -513,7 +516,8 @@ create table public.stock_movements (
   foreign key (club_id, location_id) references public.locations(club_id, id),
   -- une correction (reversal_of) exige un motif
   check (reversal_of is null or coalesce(length(trim(reason)), 0) > 0),
-  check (type <> 'ajustement_inventaire' or coalesce(length(trim(reason)), 0) > 0)
+  check (type <> 'ajustement_inventaire' or coalesce(length(trim(reason)), 0) > 0),
+  foreign key (club_id, event_id) references public.events(club_id, id)
 );
 create index stock_movements_level_idx on public.stock_movements (club_id, location_id, stock_item_id);
 create index stock_movements_item_time_idx on public.stock_movements (stock_item_id, occurred_at desc);
