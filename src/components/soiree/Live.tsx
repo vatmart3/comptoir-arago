@@ -196,7 +196,7 @@ export function Live({ event, onClosed }: { event: EventRow; onClosed: () => voi
               {d.shortages.map((s) => (
                 <li key={`${s.location_id}:${s.stock_item_id}`} className="flex items-center gap-3 px-4 py-2.5">
                   <span aria-hidden>{s.emoji}</span>
-                  <span className="flex-1">{s.item_name} <span className="text-steel">au {s.location_name}</span></span>
+                  <span className="flex-1">{s.item_name} <span className="text-steel">à {s.location_name}</span></span>
                   {Number(s.quantity) <= 0 ? <Badge tone="ko">Épuisé</Badge> : <Badge tone="warn">Reste {qty(s.quantity, s.unit)}</Badge>}
                 </li>
               ))}

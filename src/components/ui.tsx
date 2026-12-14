@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef } from 'react';
+import { cloneElement, forwardRef, isValidElement, useId } from 'react';
 import type { ClubBrand } from '@/lib/types';
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -39,13 +39,28 @@ export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
   );
 });
 
+/** Libellé + champ. Le libellé est relié au champ par un id (le nom accessible n'inclut pas les options d'un menu). */
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
+  const auto = useId();
+  const hintId = `${auto}-hint`;
+  const single = isValidElement<{ id?: string; 'aria-describedby'?: string }>(children)
+    && (children.type === Input || children.type === Select || ['input', 'select', 'textarea'].includes(children.type as string));
+  if (!single) {
+    return (
+      <label className={cx('flex flex-col gap-1.5', className)}>
+        <span className="text-sm font-semibold text-night/80">{label}</span>
+        {children}
+        {hint ? <span className="text-xs text-steel">{hint}</span> : null}
+      </label>
+    );
+  }
+  const id = children.props.id ?? auto;
   return (
-    <label className={cx('flex flex-col gap-1.5', className)}>
-      <span className="text-sm font-semibold text-night/80">{label}</span>
-      {children}
-      {hint ? <span className="text-xs text-steel">{hint}</span> : null}
-    </label>
+    <div className={cx('flex flex-col gap-1.5', className)}>
+      <label htmlFor={id} className="text-sm font-semibold text-night/80">{label}</label>
+      {cloneElement(children, { id, 'aria-describedby': hint ? hintId : children.props['aria-describedby'] })}
+      {hint ? <span id={hintId} className="text-xs text-steel">{hint}</span> : null}
+    </div>
   );
 }
 

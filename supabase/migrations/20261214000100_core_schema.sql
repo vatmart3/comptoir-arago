@@ -421,6 +421,7 @@ create table public.transfers (
   unique (club_id, id),
   foreign key (club_id, from_location_id) references public.locations(club_id, id),
   foreign key (club_id, to_location_id) references public.locations(club_id, id),
+  foreign key (club_id, event_id) references public.events(club_id, id),
   check (from_location_id <> to_location_id)
 );
 

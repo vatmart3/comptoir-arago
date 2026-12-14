@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { vibrate } from '@/lib/format';
 
+/** Événement émis quand une demande est traitée sur cet appareil (mise à jour immédiate du bandeau). */
+export const RESTOCK_CHANGED = 'comptoir:restock-changed';
+
 interface Req { id: string; status: string; quantity: number | null; created_at: string; stock_items: { name: string; unit: string; emoji: string | null } | null; locations: { name: string } | null }
 
 /** Bandeau temps réel : demandes de réappro en attente venant des comptoirs. */
@@ -32,7 +35,8 @@ export function RestockAlerts({ clubId }: { clubId: string }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'restock_requests', filter: `club_id=eq.${clubId}` }, load)
       .subscribe();
     const t = setInterval(load, 20000); // filet de sécurité si le temps réel décroche
-    return () => { stop = true; clearInterval(t); sb.removeChannel(ch); };
+    window.addEventListener(RESTOCK_CHANGED, load); // demande traitée depuis cet écran
+    return () => { stop = true; clearInterval(t); sb.removeChannel(ch); window.removeEventListener(RESTOCK_CHANGED, load); };
   }, [clubId]);
 
   const waiting = reqs.filter((r) => r.status === 'en_attente');
@@ -42,7 +46,7 @@ export function RestockAlerts({ clubId }: { clubId: string }) {
       <span className="size-2.5 rounded-full bg-ko anim-pulse" aria-hidden />
       <span className="font-semibold">
         {waiting.length === 1 ? 'Il manque' : `${waiting.length} demandes :`}{' '}
-        {waiting.slice(0, 3).map((r) => `${r.stock_items?.emoji ?? ''} ${r.stock_items?.name} au ${r.locations?.name}`).join(', ')}
+        {waiting.slice(0, 3).map((r) => `${r.stock_items?.emoji ?? ''} ${r.stock_items?.name} pour ${r.locations?.name}`).join(', ')}
       </span>
       <span className="ml-auto text-sm underline">Traiter</span>
     </Link>

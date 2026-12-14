@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { Badge, useNow } from '@/components/gestion/kit';
+import { RESTOCK_CHANGED } from '@/components/RestockAlerts';
 import { Button, ErrorNote, cx, inputCls } from '@/components/ui';
 import { qty, time, uuid } from '@/lib/format';
 import { rpc } from '@/lib/supabase';
@@ -34,7 +35,7 @@ function RequestRow({ r, reserveId, onChange }: { r: RestockRequest; reserveId: 
 
   const act = async (fn: () => Promise<unknown>) => {
     setBusy(true); setErr(null);
-    try { await fn(); onChange(); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+    try { await fn(); onChange(); window.dispatchEvent(new Event(RESTOCK_CHANGED)); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
   };
 
   return (
@@ -43,7 +44,7 @@ function RequestRow({ r, reserveId, onChange }: { r: RestockRequest; reserveId: 
         <span className="text-2xl" aria-hidden>{r.emoji}</span>
         <div className="min-w-[14rem] flex-1">
           <p className="font-semibold">
-            {r.item_name} <span className="font-normal text-steel">au {r.location_name}</span>
+            {r.item_name} <span className="font-normal text-steel">pour {r.location_name}</span>
             {r.quantity ? <span className="font-normal">, {qty(r.quantity, r.unit)} demandé{Number(r.quantity) > 1 ? 's' : ''}</span> : null}
           </p>
           <p className="text-sm text-steel">

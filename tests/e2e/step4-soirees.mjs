@@ -97,7 +97,7 @@ try {
   await until(async () => (await q(`select 1 from restock_requests where event_id = $1`, [ev.id])).length);
 
   // 5) Le direct se met à jour, la demande est livrée depuis la réserve
-  await d.getByText(/Chips au Comptoir 1/).waitFor({ timeout: 15000 });
+  await d.getByText(/Chips pour Comptoir 1/).waitFor({ timeout: 15000 });
   const ca = await until(async () => num(await d.locator('.scoreboard').first().innerText()) === 6.5, 15000);
   check(ca, 'direct : CA à 6,50 € après les 3 ventes');
   await d.screenshot({ path: `${SHOTS}/23-direct.png`, fullPage: true });
