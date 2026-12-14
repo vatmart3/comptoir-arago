@@ -82,6 +82,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, [load]);
 
+  // Démarré sans réseau : on retente dès que le réseau revient (et toutes les 15 s)
+  useEffect(() => {
+    if (!offline) return;
+    const retry = () => { void supabase().auth.getSession().then(({ data }) => load(data.session)); };
+    window.addEventListener('online', retry);
+    const t = setInterval(retry, 15_000);
+    return () => { window.removeEventListener('online', retry); clearInterval(t); };
+  }, [offline, load]);
+
   const membership = useMemo(() => {
     if (!ctx?.memberships.length) return null;
     return ctx.memberships.find((m) => m.club_id === clubId) ?? ctx.memberships[0];

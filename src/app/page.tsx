@@ -70,6 +70,7 @@ export default function Accueil() {
                 <span className="font-display text-2xl font-bold">Espace bureau</span>
                 <span className="block text-sm text-steel">Responsables et admins : soirées, stock, bilans</span>
               </Link>
+              <Link href="/guide" className="px-1 text-sm font-semibold text-board hover:underline">Première fois à la caisse ? Le guide en 3 gestes</Link>
             </nav>
           </>
         )}

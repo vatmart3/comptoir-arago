@@ -11,7 +11,8 @@
     "db:start": "scripts/dev-stack/stack.sh start",
     "db:stop": "scripts/dev-stack/stack.sh stop",
     "test": "vitest run",
-    "test:db": "scripts/dev-stack/stack.sh reset && scripts/dev-stack/stack.sh start >/dev/null && vitest run tests/integration"
+    "test:db": "scripts/dev-stack/stack.sh reset && scripts/dev-stack/stack.sh start >/dev/null && vitest run tests/integration",
+    "club:create": "node --env-file-if-exists=.env.local scripts/club-create.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

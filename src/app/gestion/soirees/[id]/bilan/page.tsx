@@ -123,7 +123,7 @@ export default function BilanPage() {
       </div>
 
       <Section title="Caisses">
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
+        <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
           <table className="w-full min-w-[720px] text-left">
             <thead className="text-sm text-steel"><tr>
               <th className="px-4 py-2 font-medium">Caisse</th><th className="px-4 py-2 text-right font-medium">CA</th>
@@ -176,7 +176,7 @@ export default function BilanPage() {
       ) : null}
 
       <Section title="Toutes les ventes">
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
+        <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
           <table className="w-full min-w-[520px] text-left text-sm">
             <thead className="text-steel"><tr><th className="px-4 py-2 font-medium">Produit</th><th className="px-4 py-2 text-right font-medium">Quantité</th>
               <th className="px-4 py-2 text-right font-medium">CA</th><th className="px-4 py-2 text-right font-medium">Coût</th><th className="px-4 py-2 text-right font-medium">Marge</th></tr></thead>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Notice, Section } from '@/components/gestion/kit';
 import { Button, ClubMark, ErrorNote, Field, Input, Select, Spinner } from '@/components/ui';
 import { compressImage } from '@/lib/image';
+import { paletteFromImage, type Palette } from '@/lib/palette';
 import { applyBrand, useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { must } from '@/lib/useClubRefs';
@@ -39,6 +40,7 @@ function IdentityForm({ club, editable, onSaved }: { club: Club; editable: boole
   const [f, setF] = useState(club);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: 'ok' | 'ko'; text: string } | null>(null);
+  const [suggested, setSuggested] = useState<Palette | null>(null);
   const set = <K extends keyof Club>(k: K, v: Club[K]) => { setF((x) => ({ ...x, [k]: v })); setMsg(null); };
   const ratio = contrast(f.color_primary, f.color_secondary);
   const valid = f.name.trim().length >= 2 && f.short_name.trim().length >= 1 && [f.color_primary, f.color_secondary, f.color_accent].every((c) => HEX.test(c));
@@ -61,6 +63,8 @@ function IdentityForm({ club, editable, onSaved }: { club: Club; editable: boole
   const upload = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true); setMsg(null);
+    // palette tirée du logo, proposée même si l'envoi échoue
+    paletteFromImage(file).then(setSuggested);
     try {
       const isSvg = file.type === 'image/svg+xml';
       const blob = isSvg ? file : await compressImage(file, 512, 0.9);
@@ -111,6 +115,20 @@ function IdentityForm({ club, editable, onSaved }: { club: Club; editable: boole
           {editable && f.logo_url ? <Button size="sm" variant="ghost" onClick={() => set('logo_url', null)}>Retirer le logo</Button> : null}
           <span className="text-sm text-steel">PNG carré conseillé, fond transparent.</span>
         </div>
+        {suggested && editable ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-mist/60 px-4 py-3">
+            <span className="text-sm">Couleurs du logo</span>
+            <span className="flex gap-1.5" aria-hidden>
+              {[suggested.primary, suggested.secondary, suggested.accent].map((c, i) => (
+                <span key={i} className="size-7 rounded-md ring-1 ring-night/15" style={{ background: c }} />
+              ))}
+            </span>
+            <Button size="sm" variant="ghost" onClick={() => {
+              setF((x) => ({ ...x, color_primary: suggested.primary, color_secondary: suggested.secondary, color_accent: suggested.accent }));
+              setSuggested(null);
+            }}>Utiliser ces couleurs</Button>
+          </div>
+        ) : null}
         {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
         {editable ? (
           <div><Button busy={busy} disabled={!valid || !dirty} onClick={save}>Enregistrer l&apos;identité</Button></div>

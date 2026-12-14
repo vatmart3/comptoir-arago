@@ -202,6 +202,13 @@ try {
   const cssVar = await a.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--club-primary').trim());
   check(clubRow.color_primary === '#123F8C' && cssVar.toUpperCase() === '#123F8C', 'couleur du club enregistrée et appliquée à l’interface');
 
+  // palette proposée à partir du logo (calculée dans le navigateur)
+  const logo = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#ffffff"/><circle cx="100" cy="100" r="90" fill="#7A1F2B"/><rect x="55" y="70" width="90" height="60" fill="#E7B41C"/></svg>`;
+  await a.locator('#identite input[type=file]').setInputFiles({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(logo) });
+  await a.getByRole('button', { name: 'Utiliser ces couleurs' }).click();
+  const pal = [await a.getByLabel('Couleur principale', { exact: true }).inputValue(), await a.getByLabel("Couleur d'accent", { exact: true }).inputValue()];
+  check(pal[0] === '#7A1F2B' && pal[1] === '#E7B41C', `couleurs tirées du logo : ${pal.join(', ')}`);
+
   await a.getByRole('button', { name: 'Ajouter un fournisseur' }).click();
   d = a.getByRole('dialog', { name: 'Nouveau fournisseur' });
   await d.getByLabel('Nom').fill('Primeur du port');

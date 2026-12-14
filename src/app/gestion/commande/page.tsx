@@ -135,7 +135,7 @@ export default function CommandePage() {
         return (
           <Section key={key} title={g.supplier?.name ?? 'Sans fournisseur'}
             aside={g.supplier ? [g.supplier.contact_name, g.supplier.phone, g.supplier.lead_time_days ? `livre en ${g.supplier.lead_time_days} j` : null].filter(Boolean).join(', ') : 'Associez un fournisseur habituel aux articles dans le catalogue'}>
-            <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
+            <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
               <table className="w-full min-w-[760px] table-fixed text-left">
                 <colgroup><col className="w-10" /><col /><col className="w-28" /><col className="w-28" /><col className="w-56" /><col className="w-24" /><col className="w-28" /></colgroup>
                 <thead className="text-sm text-steel"><tr>

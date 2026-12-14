@@ -96,14 +96,14 @@ export default function StockPage() {
       </Section>
 
       <Section title="Par article" aside={
-        <div className="flex items-center gap-2">
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Chercher un article" aria-label="Chercher un article" className="h-9 w-48" />
-          <Select value={view} onChange={(e) => setView(e.target.value)} className="h-9 w-48" aria-label="Vue">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Chercher un article" aria-label="Chercher un article" className="h-9 min-w-0 flex-1 sm:w-48 sm:flex-none" />
+          <Select value={view} onChange={(e) => setView(e.target.value)} className="h-9 min-w-0 flex-1 sm:w-48 sm:flex-none" aria-label="Vue">
             <option value="club">Tout le club</option>
             {d.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </Select>
         </div>}>
-        <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
+        <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
           {!loc ? (
             <table className="w-full min-w-[900px] text-left [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap [&_td]:px-2.5 [&_th]:px-2.5 [&_td:first-child]:pl-4 [&_th:first-child]:pl-4">
               <thead className="text-sm text-steel"><tr>

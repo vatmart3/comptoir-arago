@@ -94,7 +94,7 @@ function SaleItems({ d, clubId, editable, reload }: { d: Data; clubId: string; e
             <h2 className="mb-2 flex items-center gap-2 font-display text-2xl font-bold">
               <span className="inline-block h-5 w-1.5 rounded-full" style={{ background: c.color }} aria-hidden />{c.emoji} {c.name}
             </h2>
-            <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
+            <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
               <table className="w-full min-w-[720px] table-fixed text-left">
                 <colgroup><col className="w-[26%]" /><col /><col className="w-24" /><col className="w-24" /><col className="w-36" /><col className="w-28" /></colgroup>
                 <thead className="text-sm text-steel"><tr>
@@ -247,7 +247,7 @@ function StockItems({ d, clubId, editable, reload }: { d: Data; clubId: string; 
   return (
     <>
       <div className="mb-4 flex justify-end">{editable ? <Button onClick={() => setEdit('new')}>Nouvel article</Button> : null}</div>
-      <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
+      <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
         <table className="w-full min-w-[720px] text-left">
           <thead className="text-sm text-steel"><tr>
             <th className="px-4 py-2 font-medium">Article</th><th className="px-4 py-2 font-medium">Unité</th>

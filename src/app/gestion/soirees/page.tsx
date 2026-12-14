@@ -83,7 +83,7 @@ function Soirees() {
 
       <Section title="Passées">
         {past.length ? (
-          <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
+          <div className="relative overflow-x-auto rounded-2xl bg-white ring-1 ring-mist">
             <table className="w-full min-w-[560px] text-left">
               <thead className="text-sm text-steel">
                 <tr><th className="px-4 py-2 font-medium">Date</th><th className="px-4 py-2 font-medium">Soirée</th>

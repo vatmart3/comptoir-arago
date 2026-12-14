@@ -100,7 +100,7 @@ export default function InventairePage() {
                     {Number(c.value_diff) > 0 ? '+' : ''}{eur(c.value_diff)}</span>
                 </button>
                 {open === c.id ? (
-                  <div className="overflow-x-auto border-t border-mist bg-chalk/60 px-4 py-3">
+                  <div className="relative overflow-x-auto border-t border-mist bg-chalk/60 px-4 py-3">
                     <table className="w-full min-w-[560px] text-sm">
                       <thead className="text-steel"><tr><th className="py-1 text-left font-medium">Article</th><th className="py-1 text-right font-medium">Théorique</th>
                         <th className="py-1 text-right font-medium">Compté</th><th className="py-1 text-right font-medium">Écart</th><th className="py-1 text-right font-medium">Valeur</th></tr></thead>

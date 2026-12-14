@@ -205,7 +205,7 @@ function Body({ s }: { s: Stats }) {
           <>
             <ColumnChart ariaLabel="Recette par soirée" format={eur0} highlight={liveIndex >= 0 ? liveIndex : undefined}
               data={s.events.map((e) => ({ label: e.opponent ?? e.name, value: Number(e.kpis.revenue), sub: dateShort(e.starts_at) }))} />
-            <div className="mt-6 overflow-x-auto">
+            <div className="relative mt-6 overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
                 <thead className="text-left text-steel">
                   <tr className="border-b border-mist">
@@ -250,7 +250,7 @@ function Body({ s }: { s: Stats }) {
           </button>
         ) : undefined}>
           {sold.length ? (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full min-w-[480px] text-sm">
                 <thead className="text-left text-steel">
                   <tr className="border-b border-mist">
