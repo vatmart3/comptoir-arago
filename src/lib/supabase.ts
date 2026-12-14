@@ -12,6 +12,8 @@ export function supabase(): SupabaseClient {
     client = createClient(url, key, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: 'comptoir-auth', detectSessionInUrl: true },
       realtime: { params: { eventsPerSecond: 20 } },
+      // jamais d'attente infinie en salle : au-delà de 12 s, on considère le réseau absent
+      global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(12000) }) },
     });
   }
   return client;
@@ -33,5 +35,5 @@ export class RpcError extends Error {
 /** Erreur réseau (à réessayer) vs erreur métier (à afficher). */
 export function isNetworkError(e: unknown): boolean {
   const msg = e instanceof Error ? e.message : String(e);
-  return /Failed to fetch|NetworkError|Load failed|fetch failed|ECONNREFUSED|network|timeout|502|503|504/i.test(msg);
+  return /Failed to fetch|NetworkError|Load failed|fetch failed|ECONNREFUSED|network|timeout|timed out|aborted|AbortError|502|503|504/i.test(msg);
 }
