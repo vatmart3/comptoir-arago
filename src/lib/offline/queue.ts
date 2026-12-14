@@ -7,6 +7,7 @@
  */
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { isNetworkError, rpc, supabase } from '../supabase';
+import { DEMO } from '@/lib/demo/config';
 
 export type OpKind = 'ticket' | 'cancel' | 'loss' | 'restock';
 export type OpStatus = 'pending' | 'synced' | 'failed';
@@ -107,7 +108,7 @@ async function send(op: Op) {
 
 /** Prévient les responsables (push / e-mail) : au mieux, sans jamais bloquer la caisse. */
 function notifyRestock(requestId: string, token: string) {
-  if (!requestId) return;
+  if (!requestId || DEMO) return;
   void fetch('/api/notify', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ kind: 'restock', request_id: requestId }), keepalive: true,

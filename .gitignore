@@ -43,3 +43,6 @@ next-env.d.ts
 # local dev stack
 /.dev-stack/
 !.env.example
+
+# base de démonstration (générée au build)
+/public/demo/

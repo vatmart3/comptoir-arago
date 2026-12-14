@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useSession } from '@/lib/session';
 import { Button, ErrorNote, Field, Input } from '@/components/ui';
+import { DemoAccounts } from '@/components/demo/Demo';
+import { DEMO } from '@/lib/demo/config';
 
 export default function Connexion() {
   const router = useRouter();
@@ -18,13 +20,14 @@ export default function Connexion() {
     if (status === 'ready' && ctx?.memberships.length) router.replace('/gestion');
   }, [status, ctx, router]);
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = (e: React.FormEvent) => { e.preventDefault(); void signIn(email, password); };
+
+  const signIn = async (mail: string, pass: string) => {
     setBusy(true); setError(null);
     const sb = supabase();
     const current = (await sb.auth.getSession()).data.session;
     if (current?.user.is_anonymous) await sb.auth.signOut();
-    const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+    const { error } = await sb.auth.signInWithPassword({ email: mail.trim(), password: pass });
     if (error) {
       setError(error.message.includes('Invalid') ? 'E-mail ou mot de passe incorrect.' : error.message);
       setBusy(false);
@@ -37,6 +40,7 @@ export default function Connexion() {
   };
 
   const forgot = async () => {
+    if (DEMO) return setInfo("En mode démo, aucun e-mail n'est envoyé : utilisez un des comptes d'essai.");
     if (!email) return setError("Tapez d'abord votre e-mail.");
     const { error } = await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/connexion/nouveau-mot-de-passe` });
     if (error) setError(error.message);
@@ -70,6 +74,7 @@ export default function Connexion() {
           {info ? <p className="rounded-xl bg-ok/15 px-3 py-2 text-sm">{info}</p> : null}
           <Button type="submit" size="lg" busy={busy}>Se connecter</Button>
           <button type="button" onClick={forgot} className="text-sm text-club underline-offset-4 hover:underline self-start">Mot de passe oublié</button>
+          <DemoAccounts busy={busy} onPick={(m, p) => { setEmail(m); setPassword(p); void signIn(m, p); }} />
         </form>
       </section>
     </main>

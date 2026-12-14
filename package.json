@@ -12,9 +12,12 @@
     "db:stop": "scripts/dev-stack/stack.sh stop",
     "test": "vitest run",
     "test:db": "scripts/dev-stack/stack.sh reset && scripts/dev-stack/stack.sh start >/dev/null && vitest run tests/integration",
-    "club:create": "node --env-file-if-exists=.env.local scripts/club-create.mjs"
+    "club:create": "node --env-file-if-exists=.env.local scripts/club-create.mjs",
+    "prebuild": "node scripts/demo/build-db.mjs",
+    "demo:db": "node scripts/demo/build-db.mjs --force"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",

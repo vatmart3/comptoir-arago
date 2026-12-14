@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { must } from '@/lib/useClubRefs';
 import { useLoad } from '@/lib/useLoad';
 import type { EventRow, Supplier } from '@/lib/types';
+import { DEMO } from '@/lib/demo/config';
 
 interface Edit { packs?: string; off?: boolean }
 interface Group { supplier: Supplier | null; lines: (OrderLine & { qty: number; manual: boolean })[] }
@@ -89,6 +90,7 @@ export default function CommandePage() {
   };
   const warn = async () => {
     setNotify('busy'); setNotifyMsg(null);
+    if (DEMO) { setNotify(null); setNotifyMsg({ tone: 'warn', text: "En mode démo, aucune notification n'est envoyée." }); return; }
     try {
       const token = (await supabase().auth.getSession()).data.session?.access_token;
       const count = groups.reduce((t, g) => t + included(g).length, 0);

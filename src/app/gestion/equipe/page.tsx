@@ -8,6 +8,7 @@ import { useSession } from '@/lib/session';
 import { rpc, supabase } from '@/lib/supabase';
 import { must } from '@/lib/useClubRefs';
 import { useLoad } from '@/lib/useLoad';
+import { DEMO } from '@/lib/demo/config';
 
 interface Member {
   membership_id: string; profile_id: string; display_name: string; active: boolean; role_id: string;
@@ -195,6 +196,10 @@ function InviteAccount({ clubId, roles, onClose, onDone }: { clubId: string; rol
     setBusy(true); setError(null);
     try {
       const token = (await supabase().auth.getSession()).data.session?.access_token;
+      if (DEMO) {
+        const r = await import('@/lib/demo/server').then((m) => m.demoInvite(token, { club_id: clubId!, display_name: name, email, role_id: roleId, password }));
+        setDone({ existed: r.account_existed }); onDone(); return;
+      }
       const res = await fetch('/api/equipe/inviter', {
         method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
         body: JSON.stringify({ club_id: clubId, display_name: name.trim(), email: email.trim(), role_id: roleId, password }),

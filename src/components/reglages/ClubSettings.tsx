@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { must } from '@/lib/useClubRefs';
 import { useLoad } from '@/lib/useLoad';
 import type { Settings } from '@/lib/types';
+import { DEMO } from '@/lib/demo/config';
 
 interface Club { id: string; name: string; short_name: string; city: string | null; color_primary: string; color_secondary: string; color_accent: string; logo_url: string | null }
 
@@ -69,6 +70,11 @@ function IdentityForm({ club, editable, onSaved }: { club: Club; editable: boole
       const isSvg = file.type === 'image/svg+xml';
       const blob = isSvg ? file : await compressImage(file, 512, 0.9);
       const path = `${club.id}/logo-${Date.now()}.${isSvg ? 'svg' : 'jpg'}`;
+      if (DEMO) {
+        // démo : pas de stockage de fichiers, le logo est gardé dans la fiche du club
+        set('logo_url', await new Promise<string>((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => ko(r.error); r.readAsDataURL(blob); }));
+        return;
+      }
       const sb = supabase();
       const { error } = await sb.storage.from('logos').upload(path, blob, { contentType: isSvg ? 'image/svg+xml' : 'image/jpeg', upsert: true });
       if (error) throw error;

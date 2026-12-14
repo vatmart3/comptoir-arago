@@ -1,4 +1,5 @@
 'use client';
+import { DEMO } from '@/lib/demo/config';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
@@ -45,7 +46,7 @@ export function PushOptIn({ profileId }: { profileId: string }) {
     }
   };
 
-  if (state === 'hidden') return null;
+  if (state === 'hidden' || DEMO) return null;
   if (state === 'on') return <p className="text-xs text-steel">Alertes activées sur cet appareil.</p>;
   if (state === 'blocked') return <p className="text-xs text-steel">Alertes bloquées : autorisez les notifications dans le navigateur.</p>;
   return (

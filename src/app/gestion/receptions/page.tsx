@@ -10,6 +10,7 @@ import { rpc, supabase } from '@/lib/supabase';
 import { fetchLevels, must, useClubRefs } from '@/lib/useClubRefs';
 import { useLoad } from '@/lib/useLoad';
 import type { Packaging, StockItem, Supplier } from '@/lib/types';
+import { DEMO } from '@/lib/demo/config';
 
 const BUCKET = 'bons-livraison';
 
@@ -30,6 +31,11 @@ export default function ReceptionsPage() {
     .eq('club_id', clubId).order('received_at', { ascending: false }).limit(100)) : null, [clubId]);
 
   const showPhoto = async (path: string) => {
+    if (DEMO) {
+      const url = await import('@/lib/demo/server').then((m) => m.demoFileUrl(BUCKET, path));
+      if (url) window.open(url, '_blank', 'noopener'); else alert('Photo indisponible dans ce navigateur.');
+      return;
+    }
     const { data, error } = await supabase().storage.from(BUCKET).createSignedUrl(path, 600);
     if (error || !data) { alert(`Photo indisponible : ${error?.message ?? 'erreur'}`); return; }
     window.open(data.signedUrl, '_blank', 'noopener');

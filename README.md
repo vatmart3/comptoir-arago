@@ -117,6 +117,15 @@ npm run db:reset && npm run db:start && node tests/e2e/step3-caisse.mjs
 
 `step10-pwa.mjs` vise un serveur de production (`BASE=http://localhost:3100` par défaut) : manifeste, service worker, caisse rechargée hors ligne, ventes synchronisées, notification push et absence de débordement sur téléphone.
 
+## Mode démo (sans Supabase)
+
+Sans `NEXT_PUBLIC_SUPABASE_URL` (ou avec `NEXT_PUBLIC_DEMO=1`), l'application tourne entièrement dans le navigateur. Une vraie base Postgres (PGlite, en WebAssembly) remplace Supabase, avec le même schéma, les mêmes règles d'accès et les données d'exemple.
+
+- Au `npm run build`, `scripts/demo/build-db.mjs` construit la base de démonstration dans `public/demo/` (environ 12 Mo, téléchargés à la première visite). `npm run demo:db` la reconstruit à la main.
+- Comptes : `admin@comptoir.demo` et `resp@comptoir.demo`, mot de passe `comptoir-demo`. Pour les bénévoles, le PIN est 1234. Sur la page de connexion, les boutons « Entrer comme… » font la connexion en un clic.
+- Les données restent dans le navigateur de la personne qui teste : rien n'est partagé entre deux appareils. Le bouton « Réinitialiser la démo » du menu remet tout à zéro.
+- La démo ne s'ouvre que dans un onglet à la fois. Les notifications push et les e-mails ne sont pas envoyés, et un téléphone ne peut pas rejoindre la caisse par QR code.
+
 ## Mise en production
 
 1. **Projet Supabase dédié.** Créez un projet (région UE). Dans Authentication > Providers, activez l'e-mail et les connexions anonymes (utilisées par les bénévoles).

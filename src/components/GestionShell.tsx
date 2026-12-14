@@ -7,6 +7,7 @@ import type { Permission } from '@/lib/types';
 import { ClubMark, FullScreenMessage, Spinner, cx } from './ui';
 import { RestockAlerts } from './RestockAlerts';
 import { PushOptIn } from './PushOptIn';
+import { DemoBadge } from './demo/Demo';
 
 const NAV: { href: string; label: string; perm: Permission | Permission[] }[] = [
   { href: '/gestion', label: 'Tableau de bord', perm: 'bilans' },
@@ -70,6 +71,7 @@ export function GestionShell({ children }: { children: React.ReactNode }) {
             {ctx!.memberships.map((m) => <option key={m.club_id} value={m.club_id}>{m.club.name}</option>)}
           </select>
         ) : null}
+        <DemoBadge />
         <p className="text-chalk">{membership.display_name} <span className="text-steel">({membership.role.name})</span></p>
         {ctx!.profile && (can('transferts') || can('commandes')) ? <PushOptIn profileId={ctx!.profile.id} /> : null}
         <button onClick={async () => { await signOut(); router.replace('/connexion'); }} className="self-start text-steel hover:text-chalk">Se déconnecter</button>
