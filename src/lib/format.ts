@@ -1,6 +1,7 @@
 const eurFmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 const eur0Fmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-const numFmt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
+const numFmt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 });
+const costFmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 export const eur = (n: number | string | null | undefined) => eurFmt.format(Number(n ?? 0));
 export const eur0 = (n: number | string | null | undefined) => eur0Fmt.format(Number(n ?? 0));
@@ -9,7 +10,14 @@ export const num = (n: number | string | null | undefined, digits = 2) =>
 export const qty = (n: number | string | null | undefined, unit?: string) => {
   const v = Number(n ?? 0);
   const u = unit && unit !== 'unité' ? ` ${unit}` : '';
-  return `${numFmt.format(Math.round(v * 100) / 100)}${u}`;
+  return `${numFmt.format(Math.round(v * 1000) / 1000)}${u}`;
+};
+/** Coût unitaire (CMP) : trois décimales sous 10 €, sinon un montant normal */
+export const cost = (n: number | string | null | undefined) => (Math.abs(Number(n ?? 0)) < 10 ? costFmt : eurFmt).format(Number(n ?? 0));
+/** « 0,25 L Fût bière pression », « 0,125 Pizza » (l'unité n'est pas répétée si le nom la contient) */
+export const ingredient = (n: number | string | null | undefined, unit: string | undefined, name: string) => {
+  const repeat = unit && name.toLowerCase().startsWith(unit.toLowerCase());
+  return `${qty(n, repeat ? undefined : unit)} ${name}`;
 };
 /** Montant « tableau d'affichage » : 12,50 */
 export const board = (n: number) => Number(n).toFixed(2).replace('.', ',');

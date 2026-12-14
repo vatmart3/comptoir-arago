@@ -149,7 +149,7 @@ begin
     select jsonb_object_agg(k, jsonb_build_object('avant', v_old->k, 'apres', v_new->k))
       into v_diff
     from jsonb_object_keys(v_new) k
-    where v_new->k is distinct from v_old->k and k not in ('updated_at');
+    where v_new->k is distinct from v_old->k and k not in ('updated_at', 'avg_cost');
     if v_diff is null then return new; end if;
   elsif tg_op = 'INSERT' then
     v_diff := v_new;
