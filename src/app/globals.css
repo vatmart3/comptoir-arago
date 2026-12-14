@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
+/* -------------------------------------------------------------------
+   COMPTOIR — identité « soir de match »
+   Les couleurs du club sont injectées en variables CSS (--club-*)
+   depuis la table clubs : chaque club revendu a ses couleurs.
+   ------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --club-primary: #1747c9;
+  --club-secondary: #ffffff;
+  --club-accent: #ffc824;
+  --night: #0c1b33;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-night: var(--night);
+  --color-night-2: #13284a;
+  --color-night-3: #1c375f;
+  --color-chalk: #f4f7fb;
+  --color-mist: #dfe6f0;
+  --color-steel: #7d8ca5;
+  --color-club: var(--club-primary);
+  --color-club-2: var(--club-secondary);
+  --color-board: var(--club-accent);
+  --color-ok: #2fd07a;
+  --color-warn: #ff9a1f;
+  --color-ko: #ff4d3d;
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-chalk);
+  color: var(--night);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+/* Chiffres façon tableau d'affichage */
+.scoreboard {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Rayures des barques de joute sétoises, utilisées avec parcimonie */
+.joute-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--club-primary) 100%, transparent) 0 10px,
+    color-mix(in oklab, var(--club-secondary) 90%, transparent) 10px 20px
+  );
+}
+
+:focus-visible {
+  outline: 3px solid var(--club-accent);
+  outline-offset: 2px;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px; /* évite le zoom iOS */
+}
+
+/* Micro-animations ----------------------------------------------- */
+@keyframes bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.92); }
+  70% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.anim-bump { animation: bump 220ms cubic-bezier(.2,.8,.2,1); }
+
+@keyframes line-in {
+  0% { transform: translateY(-6px) scale(1.06); background: color-mix(in oklab, var(--club-accent) 35%, transparent); }
+  100% { transform: none; background: transparent; }
+}
+.anim-line { animation: line-in 380ms cubic-bezier(.2,.8,.2,1); }
+
+@keyframes stamp {
+  0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+  55% { transform: scale(0.92) rotate(-6deg); opacity: 1; }
+  75% { transform: scale(1.05) rotate(-7deg); }
+  100% { transform: scale(1) rotate(-7deg); opacity: 1; }
+}
+.anim-stamp { animation: stamp 420ms cubic-bezier(.2,.9,.25,1) both; }
+
+@keyframes sweep {
+  from { clip-path: circle(0% at 50% 55%); }
+  to { clip-path: circle(150% at 50% 55%); }
+}
+.anim-sweep { animation: sweep 380ms cubic-bezier(.3,.7,.2,1) both; }
+
+@keyframes gauge {
+  from { transform: scaleX(0); }
+}
+.anim-gauge { transform-origin: left; animation: gauge 700ms cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+.anim-pulse { animation: pulse-dot 1.4s ease-in-out infinite; }
+
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+.anim-sheet { animation: slide-up 240ms cubic-bezier(.2,.8,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
 }

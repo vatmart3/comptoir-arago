@@ -1,0 +1,12 @@
+'use client';
+import { useEffect } from 'react';
+
+/** Enregistre le service worker (hors ligne + installation PWA). */
+export function AppShellClient() {
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    if (process.env.NODE_ENV !== 'production' && !localStorage.getItem('comptoir-sw-dev')) return;
+    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {});
+  }, []);
+  return null;
+}
