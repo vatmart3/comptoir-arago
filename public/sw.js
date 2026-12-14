@@ -4,16 +4,35 @@
  * - Notifications : « Il manque… » et « liste de commande prête » (Web Push).
  * Les appels à Supabase ne passent jamais par le cache : seules les ressources de l'appli y vont.
  */
-const VERSION = 'comptoir-v1';
+const VERSION = 'comptoir-v2';
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const SHELL = ['/caisse', '/connexion', '/'];
+
+// Met en cache tous les fichiers /_next/static cités par une page (JS et CSS). Au tout premier passage,
+// la caisse se charge AVANT que le service worker n'en prenne le contrôle : ses fichiers ne passent pas
+// par lui. Les garder ici évite de dépendre du cache HTTP du navigateur, que Safari vide facilement.
+async function cacheAssetsOf(html) {
+  const urls = [...new Set(html.match(/\/_next\/static\/[^"'\s\\)<>]+/g) || [])];
+  const cache = await caches.open(ASSETS);
+  await Promise.all(urls.map(async (u) => {
+    if (await cache.match(u)) return;
+    try { const r = await fetch(u); if (r.ok) await cache.put(u, r); } catch { /* au mieux */ }
+  }));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(PAGES);
     // au mieux : une page qui échoue n'empêche pas l'installation
-    await Promise.all(SHELL.map((u) => cache.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    await Promise.all(SHELL.map(async (u) => {
+      try {
+        const res = await fetch(new Request(u, { cache: 'reload' }));
+        if (!res.ok) return;
+        await cache.put(u, res.clone());
+        await cacheAssetsOf(await res.text());
+      } catch { /* au mieux */ }
+    }));
     await self.skipWaiting();
   })());
 });
@@ -43,7 +62,10 @@ self.addEventListener('fetch', (event) => {
       try {
         const preload = await event.preloadResponse;
         const res = preload || await fetch(req);
-        if (res.ok) cache.put(url.pathname, res.clone());
+        if (res.ok) {
+          const copy = res.clone();
+          event.waitUntil(cache.put(url.pathname, copy.clone()).then(() => copy.text()).then(cacheAssetsOf).catch(() => {}));
+        }
         return res;
       } catch {
         return (await cache.match(url.pathname))

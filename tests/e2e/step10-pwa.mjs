@@ -76,6 +76,8 @@ try {
   await p.reload();
   await sodaBtn().waitFor({ timeout: 15000 });
   log('sans réseau : la caisse se recharge et affiche les produits');
+  check(await p.evaluate(() => document.styleSheets.length > 0 && [...document.styleSheets].every((s) => { try { return s.cssRules.length > 0; } catch { return false; } })),
+    'sans réseau : la feuille de style vient du cache (mise en page intacte)');
   await p.getByText('hors ligne').waitFor({ timeout: 8000 });
   const before = await soldCount();
   for (let i = 0; i < 2; i++) {
