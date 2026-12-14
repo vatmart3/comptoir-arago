@@ -15,7 +15,7 @@ export function Sheet({ open, onClose, title, children, wide }: {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal aria-label={title}>
-      <button className="absolute inset-0 bg-black/60" onClick={onClose} aria-label="Fermer" />
+      <button className="absolute inset-0 bg-black/60" onClick={onClose} aria-label="Fermer la fenêtre" tabIndex={-1} />
       <div className={cx(
         'anim-sheet relative w-full max-h-[92dvh] overflow-auto rounded-t-3xl bg-night-2 p-5 text-chalk ring-1 ring-white/10 sm:rounded-3xl',
         wide ? 'sm:max-w-2xl' : 'sm:max-w-md',

@@ -193,7 +193,9 @@ begin
         where si.club_id = v_e.club_id and not si.archived
           and exists (select 1 from public.recipes r where r.stock_item_id = si.id)
           and (coalesce(sl.quantity, 0) <= 0 or coalesce(sl.quantity, 0) < coalesce(sil.alert_threshold, 0))
-          and (sil.stock_item_id is not null or coalesce(sl.quantity, 0) <> 0)) x), '[]'::jsonb)
+          -- seulement ce que ce comptoir a eu en stock ce soir (transféré, vendu, compté…)
+          and exists (select 1 from public.stock_movements mv
+                      where mv.location_id = l.id and mv.stock_item_id = si.id and mv.event_id = v_e.id)) x), '[]'::jsonb)
   );
 end $$;
 

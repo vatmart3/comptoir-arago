@@ -396,7 +396,7 @@ create table public.reception_lines (
   stock_item_id uuid not null,
   packaging_id uuid,
   package_qty numeric(12,3),
-  quantity numeric(12,3) not null check (quantity > 0),  -- en unités de stock
+  quantity numeric(12,4) not null check (quantity > 0),  -- en unités de stock
   unit_cost numeric(12,4) not null check (unit_cost >= 0),
   line_total numeric(12,2) not null,
   dlc date,
@@ -429,7 +429,7 @@ create table public.transfer_lines (
   club_id uuid not null references public.clubs(id) on delete cascade,
   transfer_id uuid not null references public.transfers(id) on delete cascade,
   stock_item_id uuid not null,
-  quantity numeric(12,3) not null check (quantity > 0),
+  quantity numeric(12,4) not null check (quantity > 0),
   foreign key (club_id, stock_item_id) references public.stock_items(club_id, id)
 );
 
@@ -440,7 +440,7 @@ create table public.restock_requests (
   register_id uuid,
   event_id uuid,
   stock_item_id uuid not null,
-  quantity numeric(12,3),
+  quantity numeric(12,4),
   note text,
   status text not null default 'en_attente' check (status in ('en_attente', 'en_cours', 'livre', 'annule')),
   requested_by uuid references public.profiles(id),
@@ -473,9 +473,9 @@ create table public.inventory_count_lines (
   club_id uuid not null references public.clubs(id) on delete cascade,
   count_id uuid not null references public.inventory_counts(id) on delete cascade,
   stock_item_id uuid not null,
-  expected_qty numeric(12,3) not null,
-  counted_qty numeric(12,3) not null check (counted_qty >= 0),
-  diff numeric(12,3) not null,
+  expected_qty numeric(12,4) not null,
+  counted_qty numeric(12,4) not null check (counted_qty >= 0),
+  diff numeric(12,4) not null,
   unit_cost numeric(12,4) not null default 0,
   foreign key (club_id, stock_item_id) references public.stock_items(club_id, id)
 );

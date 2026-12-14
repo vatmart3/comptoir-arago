@@ -113,6 +113,11 @@ textarea {
 }
 .anim-gauge { transform-origin: left; animation: gauge 700ms cubic-bezier(.2,.8,.2,1) both; }
 
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+.anim-grow { transform-origin: bottom; animation: grow 600ms cubic-bezier(.2,.8,.2,1) both; }
+
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; }
   50% { opacity: .35; }

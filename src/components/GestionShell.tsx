@@ -82,6 +82,9 @@ export function GestionShell({ children }: { children: React.ReactNode }) {
         <button onClick={() => setOpen(true)} className="h-10 rounded-lg px-3 ring-1 ring-white/20" aria-label="Ouvrir le menu">Menu</button>
         <ClubMark brand={membership.club} size={32} />
         <p className="font-display text-xl font-bold">COMPTOIR</p>
+        {can('caisse') ? (
+          <Link href="/gestion/soirees?encaisser=1" className="ml-auto rounded-lg bg-club px-3 py-2 text-sm font-semibold text-club-2">Encaisser</Link>
+        ) : null}
       </header>
       {open ? (
         <div className="no-print fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal>
